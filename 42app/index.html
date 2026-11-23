@@ -436,7 +436,7 @@ footer nav{display:flex;gap:22px;flex-wrap:wrap}
   .hero .shade{background:linear-gradient(180deg,#2A2724 0%,#2A2724 62%,rgba(42,39,36,.85) 70%,rgba(42,39,36,0) 84%)}
   .hero .txt{align-items:flex-start;padding-top:0}
   .hero .txt .in{padding-top:92px}
-  .hero h1{font-size:clamp(46px,13.5vw,70px);margin:12px 0 16px}
+  .hero h1{font-size:clamp(58px,17.5vw,92px);margin:12px 0 16px}
   .hero .lead{font-size:17px;line-height:1.4}
   .hero .k{font-size:12px}
   .stores img{height:46px}
@@ -1079,7 +1079,7 @@ function fitLine(h,els,W){ h.style.fontSize=''; var fs=parseFloat(getComputedSty
 function fitVis(){ var h=document.getElementById('visH'),l=h.querySelector('.l1'),rot=document.getElementById('rot'),t=T[LANG],keep=rot.textContent,
     longest=t.rot.reduce(function(a,b){ return b.length>a.length?b:a; },'');
   rot.textContent=longest; fitLine(h,[l,rot],h.parentNode.clientWidth); rot.textContent=keep;
-  var h1=document.querySelector('.hero h1'),em=h1.querySelector('em'); if(em) fitLine(h1,[em],h1.parentNode.clientWidth);
+  var h1=document.querySelector('.hero h1'),em=h1.querySelector('em'); if(em){ em.style.fontSize=''; var efs=parseFloat(getComputedStyle(em).fontSize),W1=h1.parentNode.clientWidth; for(var q=0;q<80&&em.scrollWidth>W1+1&&efs>20;q++){ efs-=1; em.style.fontSize=efs+'px'; } }
   var ld=document.getElementById('ladder'),cd=ld.closest('.card'); ld.style.fontSize=''; if(innerWidth<=980) return; var fs=19,cw=cd.clientWidth-parseFloat(getComputedStyle(cd).paddingLeft)*2; while(ld.scrollWidth>cw&&fs>9){ fs-=.5; ld.style.fontSize=fs+'px'; } }
 function drawTour(p){
   var x=-trackSpan*ease(p); TRACK.style.transform='translate3d('+x+'px,0,0)';
