@@ -5,8 +5,8 @@ $$('.burger').forEach(b=>b.onclick=()=>{document.body.classList.add('menu-open')
 $$('.drawer .close,.scrim,.drawer a').forEach(e=>e.addEventListener('click',()=>{document.body.classList.remove('menu-open');document.documentElement.classList.remove('menu-open');}));
 // secções que abrem
 function setOpen(acc,on,instant){const h=$('.acc-h',acc);h.setAttribute('aria-expanded',on);
-  // rafaelaugusto.com: o endereço acompanha o cartão aberto (#books…), para se poder partilhar
-  if(document.body.classList.contains('rafael'))try{if(on)history.replaceState(null,'','#'+acc.id);else if(location.hash==='#'+acc.id)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  // o endereço acompanha o cartão aberto (#livros, #books…), para se poder partilhar
+  try{if(on)history.replaceState(null,'','#'+acc.id);else if(location.hash==='#'+acc.id)history.replaceState(null,'',location.pathname+location.search);}catch(e){}
   if(instant)acc.classList.add('noanim');
   if(acc.classList.contains('fp')&&!on){const f=$('[data-feat="'+acc.id+'"]');
     const done=()=>{const o=$('.fov',acc);if(o)o.remove();acc.classList.remove('open','shown','closing');acc.style.height=acc.style.overflow=acc.style.transition='';if(f){const pv=$('.panel video',acc),fv=$('video',f);try{fv.currentTime=pv.currentTime}catch(e){}f.classList.remove('hide');}};

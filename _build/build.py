@@ -82,12 +82,12 @@ def menu(pessoal=False):
         logo = '<a class="dlogo" href="/"><img src="/img/logo-lau-longo.png" alt="LAU Edições"></a>'
         nav = f"""
     <a href="/">LAU Edições</a>
-    <a href="/#livros">compra os nossos livros</a>
-    <a href="/#autores">os nossos autores</a>
+    <a href="/#livros" data-acc="livros">compra os nossos livros</a>
+    <a href="/#autores" data-acc="autores">os nossos autores</a>
     {''.join(f'<a class="sub" href="/autores/{k}/">{esc(a["nome"])}</a>' for k, a in AUTORES.items())}
-    <a href="/#patrono">torna-te patrono e editor</a>
-    <a href="/#reviews">deixa uma review</a>
-    <a href="/#sobre">sobre nós</a>
+    <a href="/#patrono" data-acc="patrono">torna-te patrono e editor</a>
+    <a href="/#reviews" data-acc="reviews">deixa uma review</a>
+    <a href="/#sobre" data-acc="sobre">sobre nós</a>
   """
         soc = socials([("instagram","Instagram",IG),("email","Email","mailto:"+EMAIL),("whatsapp","WhatsApp",WA)])
         top = '<header class="topbar"><a href="/" aria-label="LAU Edições — página inicial"><img src="/img/logo-lau-longo.png" alt="LAU Edições"></a></header>\n'
