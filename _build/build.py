@@ -15,6 +15,12 @@ LI = "https://www.linkedin.com/in/rafaelaugustocn"
 YT = "https://youtube.com/@laugoddog"
 SP = "https://open.spotify.com/artist/01Ae3zliOOHD3d9futectI"
 WEB = "https://www.rafaelaugusto.com/"
+# página pessoal: site à parte em rafaelaugusto.com (repositório laugoddog/rafaelaugusto.com, preenchido pelo
+# .github/workflows/rafaelaugusto.yml a partir desta pasta, que não entra no laueditora.pt)
+PESSOAL = "https://rafaelaugusto.com"
+PESSOAL_DIR = "_rafaelaugusto.com"
+# True só depois de rafaelaugusto.com estar no ar: laueditora.pt/rafaelaugusto/ passa a redirecionar para lá
+PESSOAL_NO_AR = False
 esc = html.escape
 
 S = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'
@@ -39,7 +45,7 @@ def write(path, content):
 import hashlib
 VER = hashlib.md5((open(os.path.join(ROOT,"assets/style.css"),"rb").read()+open(os.path.join(ROOT,"assets/site.js"),"rb").read())).hexdigest()[:8]
 
-def head(title, desc, url, img, lang="pt", cls="lau"):
+def head(title, desc, url, img, lang="pt", cls="lau", site=SITE):
     return f"""<!DOCTYPE html>
 <html lang="{lang}">
 <head>
@@ -47,11 +53,11 @@ def head(title, desc, url, img, lang="pt", cls="lau"):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
-<link rel="canonical" href="{SITE}{url}">
+<link rel="canonical" href="{site}{url}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
-<meta property="og:url" content="{SITE}{url}">
+<meta property="og:url" content="{site}{url}">
 <meta property="og:image" content="{SITE}/img/{img}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d1d1d">
@@ -318,9 +324,27 @@ def page_rafael():
   {contacts("", "", "rafael.augusto@laueditora.pt")}
 </main>
 """
-    write("rafaelaugusto/index.html", head("Rafael Augusto | Philosophy, Books & Music",
-        "Here you can find my books, my articles, my music, podcasts and other contents.",
-        "/rafaelaugusto/", "og-rafael.jpg", "en", "rafael") + body + FOOT)
+    titulo, desc = "Rafael Augusto | Philosophy, Books & Music", "Here you can find my books, my articles, my music, podcasts and other contents."
+    pessoal(f"{PESSOAL_DIR}/index.html", head(titulo, desc, "/", "og-rafael.jpg", "en", "rafael", PESSOAL) + body + FOOT)
+    if PESSOAL_NO_AR:
+        write("rafaelaugusto/index.html", redirect(PESSOAL + "/", titulo))
+    else:
+        write("rafaelaugusto/index.html", head(titulo, desc, "/rafaelaugusto/", "og-rafael.jpg", "en", "rafael") + body + FOOT)
+
+def pessoal(path, content):
+    """página do rafaelaugusto.com: livros, imagens, estilos e o resto vêm do laueditora.pt"""
+    write(path, re.sub(r'="/(?!/)', f'="{SITE}/', content))
+
+def redirect(dest, titulo):
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>{esc(titulo)}</title>
+<link rel="canonical" href="{dest}">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url={dest}">
+<script>location.replace("{dest}"+location.search+location.hash)</script>
+</head><body><p><a href="{dest}">{dest}</a></p></body></html>
+"""
 
 # ---------- subpáginas (livro e autor) ----------
 def page_livro(l):
@@ -371,9 +395,10 @@ def page_obrigado():
 <script>try{{localStorage.removeItem('lau-cart')}}catch(e){{}}</script>
 """
     write("obrigado/index.html", head("Obrigado | LAU Edições", "Encomenda recebida.", "/obrigado/", "og-lau.jpg") + body + FOOT)
+    pessoal(f"{PESSOAL_DIR}/obrigado/index.html", head("Obrigado | LAU Edições", "Encomenda recebida.", "/obrigado/", "og-lau.jpg", site=PESSOAL) + body + FOOT)
 
 def extras():
-    urls = ["/", "/rafaelaugusto/"] + [f"/autores/{k}/" for k in AUTORES] + [f"/livros/{l['slug']}/" for l in LIVROS]
+    urls = ["/"] + ([] if PESSOAL_NO_AR else ["/rafaelaugusto/"]) + [f"/autores/{k}/" for k in AUTORES] + [f"/livros/{l['slug']}/" for l in LIVROS]
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"  <url><loc>{SITE}{u}</loc></url>\n" for u in urls) + "</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
@@ -381,6 +406,14 @@ def extras():
     write("404.html", head("Página não encontrada | LAU Edições", "Página não encontrada.", "/404.html", "og-lau.jpg")
           + menu() + '<main class="wrap page"><h1>Página não encontrada</h1><p style="text-align:center"><a href="/">voltar à LAU Edições</a></p></main>' + FOOT)
     write(".nojekyll", "")
+    # rafaelaugusto.com
+    write(f"{PESSOAL_DIR}/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+          f"  <url><loc>{PESSOAL}/</loc></url>\n</urlset>\n")
+    write(f"{PESSOAL_DIR}/robots.txt", f"User-agent: *\nAllow: /\nSitemap: {PESSOAL}/sitemap.xml\n")
+    write(f"{PESSOAL_DIR}/CNAME", PESSOAL.split("//")[1] + "\n")
+    write(f"{PESSOAL_DIR}/.nojekyll", "")
+    pessoal(f"{PESSOAL_DIR}/404.html", head("Page not found | Rafael Augusto", "Page not found.", "/404.html", "og-rafael.jpg", "en", "rafael", PESSOAL)
+          + menu() + f'<main class="wrap page"><h1>Page not found</h1><p style="text-align:center"><a href="{PESSOAL}/">Rafael Augusto</a></p></main>' + FOOT)
 
 if __name__ == "__main__":
     page_lau(); page_rafael()

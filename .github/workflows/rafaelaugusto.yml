@@ -1,0 +1,28 @@
+name: Publicar rafaelaugusto.com
+# Gera a página pessoal com o build do laueditora.pt e envia-a para o repositório laugoddog/rafaelaugusto.com,
+# que a serve no GitHub Pages. Precisa do secret RAFAELAUGUSTO_TOKEN (token com escrita nesse repositório).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 _build/build.py
+      - name: Enviar para laugoddog/rafaelaugusto.com
+        env:
+          TOKEN: ${{ secrets.RAFAELAUGUSTO_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "Falta o secret RAFAELAUGUSTO_TOKEN: nada foi enviado."; exit 0; fi
+          cd _rafaelaugusto.com
+          git init -q -b main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "rafaelaugusto.com a partir de laueditora@${GITHUB_SHA::7}"
+          git push -q --force "https://x-access-token:${TOKEN}@github.com/laugoddog/rafaelaugusto.com.git" main

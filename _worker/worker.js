@@ -61,8 +61,12 @@ const EUROPA = ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU"
 const RESTO = ["US","CA","BR","AR","CL","CO","MX","PE","UY","AO","MZ","CV","GW","ST","TL","ZA","MA","AU","NZ","JP","KR","CN","HK","SG","IN","IL","AE","TR"];
 const ZONAS = { pt: ["PT"], eu: EUROPA, int: RESTO };
 
+// sites que podem abrir pagamentos; o cliente volta ao site de onde veio
+const ORIGENS = ["https://laueditora.pt", "https://www.laueditora.pt", "https://rafaelaugusto.com", "https://www.rafaelaugusto.com"];
+const origem = (origin) => (ORIGENS.includes(origin) ? origin.replace("://www.", "://") : SITE);
+
 const cors = (origin) => ({
-  "Access-Control-Allow-Origin": origin && origin.endsWith("laueditora.pt") ? origin : SITE,
+  "Access-Control-Allow-Origin": ORIGENS.includes(origin) ? origin : SITE,
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
 });
@@ -80,8 +84,9 @@ export default {
     const p = new URLSearchParams();
     p.append("mode", "payment");
     p.append("locale", "pt");
-    p.append("success_url", SITE + "/obrigado/?s={CHECKOUT_SESSION_ID}");
-    p.append("cancel_url", SITE + "/?carrinho=1");
+    const volta = origem(req.headers.get("Origin"));
+    p.append("success_url", volta + "/obrigado/?s={CHECKOUT_SESSION_ID}");
+    p.append("cancel_url", volta + "/?carrinho=1");
     p.append("billing_address_collection", "auto");
     p.append("phone_number_collection[enabled]", "true");
     p.append("tax_id_collection[enabled]", "true");
