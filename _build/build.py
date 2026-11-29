@@ -20,7 +20,7 @@ WEB = "https://www.rafaelaugusto.com/"
 PESSOAL = "https://rafaelaugusto.com"
 PESSOAL_DIR = "_rafaelaugusto.com"
 # True só depois de rafaelaugusto.com estar no ar: laueditora.pt/rafaelaugusto/ passa a redirecionar para lá
-PESSOAL_NO_AR = False
+PESSOAL_NO_AR = True
 esc = html.escape
 
 S = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"'
