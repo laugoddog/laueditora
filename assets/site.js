@@ -38,11 +38,14 @@ $$('.adet .back').forEach(b=>b.onclick=()=>{const w=b.closest('.authors');w.clas
 $$('[data-more]').forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.more),c=t.classList.toggle('clamp');b.textContent=c?'Mostrar mais':'Mostrar menos';b.classList.toggle('on',!c);});
 // cartão em destaque que abre uma secção
 function showDetail(d){const p=d.closest('.panel');$$('.detail',p).forEach(x=>x.classList.remove('on'));d.classList.add('on');p.classList.add('showing');p.style.setProperty('--dh',(d.scrollHeight+10)+'px');d.scrollTop=0;}
+// links (ex.: do menu) que abrem um cartão e levam até ele; o cartão em destaque abre como se lhe tocassem
+function openAcc(acc){if(acc.classList.contains('fp')){const f=$('[data-feat="'+acc.id+'"]');if(f&&!acc.classList.contains('shown')){f.click();return;}}
+  $$('.acc.open,.acc.fp.shown').forEach(o=>{if(o!==acc)setOpen(o,false,true);});setOpen(acc,true);}
 $$('[data-acc]').forEach(a=>a.addEventListener('click',e=>{const acc=document.getElementById(a.dataset.acc);if(!acc)return;e.preventDefault();
-  const d=a.dataset.show&&document.getElementById(a.dataset.show);setOpen(acc,true);if(d)showDetail(d);
+  const d=a.dataset.show&&document.getElementById(a.dataset.show);openAcc(acc);if(d)showDetail(d);
   setTimeout(()=>acc.scrollIntoView({behavior:'smooth',block:'start'}),60);}));
 // abrir pela âncora (#livros, #patrono…)
-const h=location.hash.slice(1),t=h&&document.getElementById(h);if(t&&t.classList.contains('acc'))setOpen(t,true);
+const h=location.hash.slice(1),t=h&&document.getElementById(h);if(t&&t.classList.contains('acc'))(t.classList.contains('fp')?setTimeout(()=>{openAcc(t);t.scrollIntoView({block:'start'});},0):setOpen(t,true));
 $$('[data-feat]').forEach(f=>f.onclick=()=>{const acc=document.getElementById(f.dataset.feat),y0=f.getBoundingClientRect().top;
   $$('.acc.open,.acc.fp.shown').forEach(o=>{if(o!==acc)setOpen(o,false,true);});
   const dy=f.getBoundingClientRect().top-y0;if(dy)scrollBy({top:dy,behavior:'instant'});
