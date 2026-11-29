@@ -72,7 +72,25 @@ def head(title, desc, url, img, lang="pt", cls="lau", site=SITE):
 <body class="{cls}">
 """
 
-def menu():
+def menu(pessoal=False):
+    if pessoal:  # rafaelaugusto.com: menu próprio, com as secções da página pessoal
+        logo = f'<a class="dlogo" href="{PESSOAL}/"><img src="/img/assinatura-branca.png" alt="Rafael Augusto" style="height:64px"></a>'
+        nav = "".join(f'<a href="{PESSOAL}/#{i}">{t}</a>' for i, t in [("now", "Now Available"), ("books", "Books"), ("music", "Music &amp; Videos"), ("academic", "Academic Publications"), ("practice", "Philosophical Practice")])
+        soc = socials(SOC_PESSOAL)
+        top = ""
+    else:
+        logo = '<a class="dlogo" href="/"><img src="/img/logo-lau-longo.png" alt="LAU Edições"></a>'
+        nav = f"""
+    <a href="/">LAU Edições</a>
+    <a href="/#livros">compra os nossos livros</a>
+    <a href="/#autores">os nossos autores</a>
+    {''.join(f'<a class="sub" href="/autores/{k}/">{esc(a["nome"])}</a>' for k, a in AUTORES.items())}
+    <a href="/#patrono">torna-te patrono e editor</a>
+    <a href="/#reviews">deixa uma review</a>
+    <a href="/#sobre">sobre nós</a>
+  """
+        soc = socials([("instagram","Instagram",IG),("email","Email","mailto:"+EMAIL),("whatsapp","WhatsApp",WA)])
+        top = '<header class="topbar"><a href="/" aria-label="LAU Edições — página inicial"><img src="/img/logo-lau-longo.png" alt="LAU Edições"></a></header>\n'
     return f"""<button class="burger" aria-label="Abrir menu" data-menu-open><span></span><span></span><span></span></button>
 <div class="scrim" data-menu-close></div>
 <button class="cartbtn" aria-label="Abrir carrinho" data-cart-open>{CART_SVG}<span class="cnt" hidden>0</span></button>
@@ -86,20 +104,13 @@ def menu():
   <button class="cempty-btn" data-cart-empty>esvaziar carrinho</button></div>
 </aside>
 <aside class="drawer" aria-label="Menu">
-  <div class="dhead"><a class="dlogo" href="/"><img src="/img/logo-lau-longo.png" alt="LAU Edições"></a><button class="close" aria-label="Fechar menu" data-menu-close><svg viewBox="0 0 20 20" width="18" height="18"><path d="M2 2l16 16M18 2 2 18" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
-  <nav>
-    <a href="/">LAU Edições</a>
-    <a href="/#livros">compra os nossos livros</a>
-    <a href="/#autores">os nossos autores</a>
-    {''.join(f'<a class="sub" href="/autores/{k}/">{esc(a["nome"])}</a>' for k, a in AUTORES.items())}
-    <a href="/#patrono">torna-te patrono e editor</a>
-    <a href="/#reviews">deixa uma review</a>
-    <a href="/#sobre">sobre nós</a>
-  </nav>
-  <div class="dsoc">{socials([("instagram","Instagram",IG),("email","Email","mailto:"+EMAIL),("whatsapp","WhatsApp",WA)])}</div>
+  <div class="dhead">{logo}<button class="close" aria-label="Fechar menu" data-menu-close><svg viewBox="0 0 20 20" width="18" height="18"><path d="M2 2l16 16M18 2 2 18" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+  <nav>{nav}</nav>
+  <div class="dsoc">{soc}</div>
 </aside>
-<header class="topbar"><a href="/" aria-label="LAU Edições — página inicial"><img src="/img/logo-lau-longo.png" alt="LAU Edições"></a></header>
-"""
+{top}"""
+
+SOC_PESSOAL = [("instagram","Instagram",IG),("youtube","YouTube",YT),("spotify","Spotify",SP),("email","Email","mailto:rafael.augusto@laueditora.pt"),("whatsapp","WhatsApp",WA)]
 
 def socials(items):
     return '<div class="socials">' + "".join(f'<a href="{u}" aria-label="{n}" title="{n}" target="_blank" rel="noopener">{ICON[k]}</a>' for k, n, u in items) + '</div>'
@@ -296,14 +307,14 @@ def page_rafael():
     wip = f"""<div class="row">
 <div class="bk"><img src="/img/wip-luz-do-luto.webp" alt="" loading="lazy" style="aspect-ratio:2/3;object-fit:cover;box-shadow:0 8px 18px rgba(0,0,0,.25)"><h4>Luz do Luto</h4><div class="who">álbum + livro</div><a class="buy" style="margin-top:8px" href="https://buy.stripe.com/8x27sL2278BF25o3ck4gg07" target="_blank" rel="noopener">pré-reserva</a></div>
 <div class="bk"><img src="/img/wip-ao-deus-da-brincadeira.webp" alt="" loading="lazy" style="aspect-ratio:2/3;object-fit:cover;box-shadow:0 8px 18px rgba(0,0,0,.25)"><h4>Ao Deus da Brincadeira</h4><div class="who">ficção narrativa</div><a class="buy" style="margin-top:8px" href="{PATREON}" target="_blank" rel="noopener">Continue</a></div></div>"""
-    body = f"""{menu()}
+    body = f"""{menu(True)}
 <header class="phero">
   <img class="photo" src="/img/fundo-rafael.jpg" alt="Rafael Augusto">
   <div class="info">
     <img class="sig" src="/img/assinatura-branca.png" alt="">
     <h1><span class='fit'>Rafael <b class='k'>Augusto</b></span>{TICK}</h1>
     <div class="sub">Unravelling The Mind | Philosophy, Books &amp; Music</div>
-    {socials([("instagram","Instagram",IG),("youtube","YouTube",YT),("spotify","Spotify",SP),("email","Email","mailto:rafael.augusto@laueditora.pt"),("whatsapp","WhatsApp",WA)])}
+    {socials(SOC_PESSOAL)}
   </div>
 </header>
 <main class="wrap">
@@ -386,7 +397,8 @@ def worker():
     write("_worker/worker.js", t)
 
 def page_obrigado():
-    body = f"""{menu()}
+    def body(pessoal):
+        return f"""{menu(pessoal)}
 <main class="wrap page" style="text-align:center">
   <h1>obrigado</h1>
   <div class="txt lit" style="text-align:center"><p>A tua encomenda foi recebida e o pagamento confirmado. Vais receber um email da Stripe com o recibo, e nós entramos em contacto quando os livros seguirem.</p></div>
@@ -394,8 +406,8 @@ def page_obrigado():
 </main>
 <script>try{{localStorage.removeItem('lau-cart')}}catch(e){{}}</script>
 """
-    write("obrigado/index.html", head("Obrigado | LAU Edições", "Encomenda recebida.", "/obrigado/", "og-lau.jpg") + body + FOOT)
-    pessoal(f"{PESSOAL_DIR}/obrigado/index.html", head("Obrigado | LAU Edições", "Encomenda recebida.", "/obrigado/", "og-lau.jpg", site=PESSOAL) + body + FOOT)
+    write("obrigado/index.html", head("Obrigado | LAU Edições", "Encomenda recebida.", "/obrigado/", "og-lau.jpg") + body(False) + FOOT)
+    pessoal(f"{PESSOAL_DIR}/obrigado/index.html", head("Obrigado | LAU Edições", "Encomenda recebida.", "/obrigado/", "og-lau.jpg", "pt", "rafael", PESSOAL) + body(True) + FOOT)
 
 def extras():
     urls = ["/"] + ([] if PESSOAL_NO_AR else ["/rafaelaugusto/"]) + [f"/autores/{k}/" for k in AUTORES] + [f"/livros/{l['slug']}/" for l in LIVROS]
@@ -413,7 +425,7 @@ def extras():
     write(f"{PESSOAL_DIR}/CNAME", PESSOAL.split("//")[1] + "\n")
     write(f"{PESSOAL_DIR}/.nojekyll", "")
     pessoal(f"{PESSOAL_DIR}/404.html", head("Page not found | Rafael Augusto", "Page not found.", "/404.html", "og-rafael.jpg", "en", "rafael", PESSOAL)
-          + menu() + f'<main class="wrap page"><h1>Page not found</h1><p style="text-align:center"><a href="{PESSOAL}/">Rafael Augusto</a></p></main>' + FOOT)
+          + menu(True) + f'<main class="wrap page"><h1>Page not found</h1><p style="text-align:center"><a href="{PESSOAL}/">Rafael Augusto</a></p></main>' + FOOT)
 
 if __name__ == "__main__":
     page_lau(); page_rafael()
