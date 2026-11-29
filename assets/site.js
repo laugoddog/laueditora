@@ -39,10 +39,11 @@ $$('[data-more]').forEach(b=>b.onclick=()=>{const t=document.getElementById(b.da
 // cartão em destaque que abre uma secção
 function showDetail(d){const p=d.closest('.panel');$$('.detail',p).forEach(x=>x.classList.remove('on'));d.classList.add('on');p.classList.add('showing');p.style.setProperty('--dh',(d.scrollHeight+10)+'px');d.scrollTop=0;}
 // links (ex.: do menu) que abrem um cartão e levam até ele; o cartão em destaque abre como se lhe tocassem
-function openAcc(acc){if(acc.classList.contains('fp')){const f=$('[data-feat="'+acc.id+'"]');if(f&&!acc.classList.contains('shown')){f.click();return;}}
+function openAcc(acc){if(!acc.classList.contains('acc')){$$('.acc.open,.acc.fp.shown').forEach(o=>setOpen(o,false,true));return;}if(acc.classList.contains('fp')){const f=$('[data-feat="'+acc.id+'"]');if(f&&!acc.classList.contains('shown')){f.click();return;}}
   $$('.acc.open,.acc.fp.shown').forEach(o=>{if(o!==acc)setOpen(o,false,true);});setOpen(acc,true);}
 $$('[data-acc]').forEach(a=>a.addEventListener('click',e=>{const acc=document.getElementById(a.dataset.acc);if(!acc)return;e.preventDefault();
   const d=a.dataset.show&&document.getElementById(a.dataset.show);openAcc(acc);if(d)showDetail(d);
+  try{history.replaceState(null,'','#'+acc.id)}catch(e){}
   setTimeout(()=>acc.scrollIntoView({behavior:'smooth',block:'start'}),60);}));
 // abrir pela âncora (#livros, #patrono…)
 const h=location.hash.slice(1),t=h&&document.getElementById(h);if(t&&t.classList.contains('acc'))(t.classList.contains('fp')?setTimeout(()=>{openAcc(t);t.scrollIntoView({block:'start'});},0):setOpen(t,true));

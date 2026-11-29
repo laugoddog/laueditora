@@ -75,7 +75,7 @@ def head(title, desc, url, img, lang="pt", cls="lau", site=SITE):
 def menu(pessoal=False):
     if pessoal:  # rafaelaugusto.com: menu próprio, com as secções da página pessoal
         logo = f'<a class="dlogo" href="{PESSOAL}/"><img src="/img/assinatura-branca.png" alt="Rafael Augusto" style="height:64px"></a>'
-        nav = "".join(f'<a href="{PESSOAL}/#{i}"' + ('' if i == "practice" else f' data-acc="{i}"') + f'>{t}</a>' for i, t in [("now", "Now Available"), ("books", "Books"), ("music", "Music &amp; Videos"), ("academic", "Academic Publications"), ("practice", "Philosophical Practice")])
+        nav = "".join(f'<a href="{PESSOAL}/#{i}"' + f' data-acc="{i}"' + f'>{t}</a>' for i, t in [("now", "Now Available"), ("books", "Books"), ("music", "Music &amp; Videos"), ("academic", "Academic Publications"), ("practice", "Philosophical Practice")])
         soc = socials(SOC_PESSOAL)
         top = ""
     else:
