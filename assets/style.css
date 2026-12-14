@@ -412,9 +412,10 @@ body.rafael::before{background:linear-gradient(rgba(34,39,32,.8),rgba(34,39,32,.
 
 /* ---- rafaelaugusto.com: seletor PT/EN ao lado do carrinho ---- */
 .langs{position:fixed;top:14px;right:66px;z-index:60;height:44px;display:flex;align-items:center;gap:2px;padding:0 8px;border-radius:22px;background:rgba(0,0,0,.4)}
-.langs a{font:300 14px/1 var(--fd);letter-spacing:.12em;text-decoration:none;color:rgba(255,255,255,.6);padding:8px 7px 6px;border-bottom:1.5px solid transparent;transition:color .2s}
+.langs a{position:relative;font:300 14px/1 var(--fd);letter-spacing:.12em;text-decoration:none;color:rgba(255,255,255,.6);padding:8px 7px 6px;transition:color .2s}
 .langs a:hover{color:#fff}
-.langs a.on{color:#fff;font-weight:700;border-bottom-color:#fff}
+.langs a.on{color:#fff;font-weight:700}
+.langs a.on::after{content:"";position:absolute;left:7px;right:calc(7px + .12em);bottom:1px;height:1.5px;background:#fff}
 @media (min-width:760px){.langs{top:calc(14px + var(--off,0px));right:calc(50% - var(--col)/2 + 68px)}}
 
 /* ---- cartões giratórios (4:5) ---- */
