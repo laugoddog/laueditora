@@ -37,7 +37,7 @@ $$('[data-author]').forEach(b=>b.onclick=()=>{const w=b.closest('.authors');$$('
   document.getElementById(b.dataset.author).classList.add('on');w.classList.add('showing');w.scrollIntoView({behavior:'smooth'});});
 $$('.adet .back').forEach(b=>b.onclick=()=>{const w=b.closest('.authors');w.classList.remove('showing');$$('.adet',w).forEach(x=>x.classList.remove('on'));});
 // mostrar mais
-$$('[data-more]').forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.more),c=t.classList.toggle('clamp');b.textContent=c?'Mostrar mais':'Mostrar menos';b.classList.toggle('on',!c);});
+$$('[data-more]').forEach(b=>b.onclick=()=>{const t=document.getElementById(b.dataset.more),c=t.classList.toggle('clamp');const en=document.documentElement.lang==='en';b.textContent=c?(en?'Show more':'Mostrar mais'):(en?'Show less':'Mostrar menos');b.classList.toggle('on',!c);});
 // cartão em destaque que abre uma secção
 function showDetail(d){const p=d.closest('.panel');$$('.detail',p).forEach(x=>x.classList.remove('on'));d.classList.add('on');p.classList.add('showing');p.style.setProperty('--dh',(d.scrollHeight+10)+'px');d.scrollTop=0;}
 // links (ex.: do menu) que abrem um cartão e levam até ele; o cartão em destaque abre como se lhe tocassem
@@ -100,4 +100,36 @@ const offUpd=()=>document.documentElement.style.setProperty('--off',Math.max(0,4
 const hero=$('header.hero'),bar=$('.topbar');
 if(hero&&bar){document.body.classList.add('has-hero');const upd=()=>{const end=hero.offsetHeight,y=scrollY,o=Math.max(0,Math.min(1,(y-(end-220))/180));
   bar.style.opacity=o;bar.style.pointerEvents=o>.5?'auto':'none';};addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();}
+// rafaelaugusto.com: PT/EN mantém a secção aberta (#…)
+$$('[data-lang]').forEach(a=>a.addEventListener('click',()=>{if(location.hash)a.href=a.href.split('#')[0]+location.hash;}));
+// cartões giratórios: arrastar para a esquerda ou para a direita
+$$('[data-ring]').forEach(ring=>{const cs=$$('.card',ring),n=cs.length,dots=ring.parentElement.querySelector('.rdots');let pos=0,x0=0,p0=0,moved=0,down=false,vx=0,lx=0,lt=0;
+  if(dots){dots.innerHTML='<i></i>'.repeat(n);$$('i',dots).forEach((d,k)=>d.onclick=()=>go(k));}
+  const wrap=d=>{d=((d%n)+n)%n;return d>n/2?d-n:d;};
+  function draw(){const w=cs[0].offsetWidth;cs.forEach((c,i)=>{const d=wrap(i-pos),a=Math.abs(d);
+    c.style.transform=`translateX(${d*w*.56}px) translateZ(${-a*w*.42}px) rotateY(${-d*40}deg)`;
+    c.style.opacity=a>1.5?Math.max(0,1-(a-1.5)*2):1;c.style.zIndex=100-Math.round(a*10);c.style.filter=`brightness(${1-Math.min(a,1)*.35})`;
+    c.setAttribute('aria-hidden',a>.5);c.tabIndex=a>.5?-1:0;});
+    const k=((Math.round(pos)%n)+n)%n;if(dots)$$('i',dots).forEach((d,j)=>d.classList.toggle('on',j===k));}
+  function go(k){ring.classList.add('anim');pos=Math.round(pos+wrap(k-pos));draw();}
+  ring.addEventListener('pointerdown',e=>{if(e.button)return;down=true;moved=0;x0=lx=e.clientX;lt=e.timeStamp;vx=0;p0=pos;ring.classList.remove('anim');});
+  addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-x0;if(Math.abs(dx)>6&&!moved){moved=1;ring.classList.add('drag');}
+    if(moved){const dt=e.timeStamp-lt||16;vx=(e.clientX-lx)/dt;lx=e.clientX;lt=e.timeStamp;pos=p0-dx/(cs[0].offsetWidth*.62);draw();}});
+  const up=()=>{if(!down)return;down=false;ring.classList.remove('drag');if(moved){ring.classList.add('anim');let k=Math.round(pos);if(k===p0&&Math.abs(vx)>.3)k=p0-Math.sign(vx);pos=k;draw();}};
+  addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  // toque: o cartão da frente abre; um cartão de lado vem para a frente
+  cs.forEach((c,i)=>c.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopImmediatePropagation();moved=0;return;}
+    if(Math.abs(wrap(i-pos))>.5){e.preventDefault();e.stopImmediatePropagation();go(i);}},true));
+  ring.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(Math.round(pos)+1);else if(e.key==='ArrowLeft')go(Math.round(pos)-1);});
+  ring.ondragstart=()=>false;
+  // o menu «prática filosófica» traz o cartão para a frente
+  $$('a[data-acc="practice"]').forEach(a=>a.addEventListener('click',()=>{const k=cs.findIndex(c=>c.classList.contains('c-pf'));if(k>=0)go(k);}));
+  draw();addEventListener('resize',draw);});
+// folha que abre do cartão (texto completo)
+function sheet(el,on){if(!el)return;el.classList.toggle('on',on);document.documentElement.classList.toggle('sheet-open',on);
+  try{if(on)history.replaceState(null,'','#'+el.id);else if(location.hash==='#'+el.id)history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+$$('[data-sheet]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();const s=document.getElementById(b.dataset.sheet);sheet(s,true);$('.sh-in',s).scrollTop=0;}));
+$$('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-sheet-close]'))sheet(s,false);}));
+addEventListener('keydown',e=>{if(e.key==='Escape')$$('.sheet.on').forEach(s=>sheet(s,false));});
+if(location.hash){const s=document.getElementById(location.hash.slice(1));if(s&&s.classList.contains('sheet'))sheet(s,true);}
 })();

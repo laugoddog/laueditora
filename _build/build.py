@@ -72,12 +72,24 @@ def head(title, desc, url, img, lang="pt", cls="lau", site=SITE):
 <body class="{cls}">
 """
 
-def menu(pessoal=False):
+LANG_URL = {"en": f"{PESSOAL}/", "pt": f"{PESSOAL}/pt/"}
+NAV_PESSOAL = {
+    "en": [("now", "Now Available"), ("books", "Books"), ("music", "Music &amp; Videos"), ("academic", "Academic Publications"), ("practice", "Philosophical Practice")],
+    "pt": [("now", "Já Disponível"), ("books", "Livros"), ("music", "Música &amp; Vídeos"), ("academic", "Publicações Académicas"), ("practice", "Prática Filosófica")],
+}
+
+def langs(lang):
+    """seletor PT/EN ao lado do carrinho (rafaelaugusto.com)"""
+    return '<nav class="langs" aria-label="Language">' + "".join(
+        f'<a href="{LANG_URL[k]}" hreflang="{k}" lang="{k}"{" class=on aria-current=true" if k == lang else ""} data-lang>{k.upper()}</a>' for k in ("pt", "en")) + '</nav>\n'
+
+def menu(pessoal=False, lang=None):
     if pessoal:  # rafaelaugusto.com: menu próprio, com as secções da página pessoal
-        logo = f'<a class="dlogo" href="{PESSOAL}/"><img src="/img/assinatura-branca.png" alt="Rafael Augusto" style="height:64px"></a>'
-        nav = "".join(f'<a href="{PESSOAL}/#{i}"' + f' data-acc="{i}"' + f'>{t}</a>' for i, t in [("now", "Now Available"), ("books", "Books"), ("music", "Music &amp; Videos"), ("academic", "Academic Publications"), ("practice", "Philosophical Practice")])
+        base = LANG_URL[lang or "en"]
+        logo = f'<a class="dlogo" href="{base}"><img src="/img/assinatura-branca.png" alt="Rafael Augusto" style="height:64px"></a>'
+        nav = "".join(f'<a href="{base}#{i}"' + f' data-acc="{i}"' + f'>{t}</a>' for i, t in NAV_PESSOAL[lang or "en"])
         soc = socials(SOC_PESSOAL)
-        top = ""
+        top = langs(lang) if lang else ""
     else:
         logo = '<a class="dlogo" href="/"><img src="/img/logo-lau-longo.png" alt="LAU Edições"></a>'
         nav = f"""
@@ -300,47 +312,117 @@ def album_slide():
             f'<img src="{a["capa"]}" alt="Capa do álbum {esc(a["titulo"])}" loading="lazy"><span class="play"></span></button>'
             f'<div class="cat" style="text-align:center;margin-top:12px">álbum</div><h4 style="margin-top:2px">{esc(a["titulo"])}</h4><div class="plats">{icons}</div></div>')
 
-def page_rafael():
+# textos da página pessoal em cada língua (o resto vem de data.py)
+TR = {
+ "en": dict(sub="Unravelling The Mind | Philosophy, Books &amp; Music", now="Now <b class='k'>Available</b>", books="<b class='k'>Books</b>",
+            music="<b class='k'>Music</b> &amp; Videos", academic="Academic <b class='k'>Publications</b>", live="live performance", album="album",
+            more="Show more", read="Read", phone="Phone", book="book a free session | enquire",
+            title="Rafael Augusto | Philosophy, Books & Music", desc="Here you can find my books, my articles, my music, podcasts and other contents."),
+ "pt": dict(sub="Desvendar a Mente | Filosofia, Livros &amp; Música", now="Já <b class='k'>Disponível</b>", books="<b class='k'>Livros</b>",
+            music="<b class='k'>Música</b> &amp; Vídeos", academic="Publicações <b class='k'>Académicas</b>", live="ao vivo", album="álbum",
+            more="Mostrar mais", read="Ler", phone="Telefone", book="marcar sessão gratuita | contactar",
+            title="Rafael Augusto | Filosofia, Livros & Música", desc="Aqui encontras os meus livros, os meus artigos, a minha música e outros conteúdos."),
+}
+
+# cartões giratórios (no lugar da secção da prática filosófica)
+CARDS = {
+ "en": dict(lau_k="independent publisher", lau_go="visit laueditora.pt", pf_k="Philosophical <b>Practice</b>",
+            pf_q="There is a reason why religion saves people and psychology doesn’t. The aim of my philosophical practice is that salvation, but without beliefs, without dogmas.",
+            pf_s="Philosophical Practice sessions with Rafael Augusto, Ph.D. in Philosophy.", pf_go="read more",
+            a42_k="the last habit tracker you will ever install", a42_h="The last one <em>you’ll ever install.</em>", a42_s="42 days at a time.", a42_go="discover the app",
+            exo="coming soon", close="Close"),
+ "pt": dict(lau_k="editora independente", lau_go="visitar laueditora.pt", pf_k="Prática <b>Filosófica</b>",
+            pf_q="Há uma razão pela qual a religião salva pessoas e a psicologia não. O objetivo da minha prática filosófica é essa salvação, mas sem crenças, sem dogmas.",
+            pf_s="Sessões de Prática Filosófica com Rafael Augusto, Ph.D. em Filosofia.", pf_go="ler mais",
+            a42_k="the last habit tracker you will ever install", a42_h="O último que <em>vais instalar.</em>", a42_s="42 dias de cada vez.", a42_go="conhecer a app",
+            exo="brevemente", close="Fechar"),
+}
+ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+
+def cards(lang):
+    c, t = CARDS[lang], TR[lang]
+    capas = [x["capa"] for x in LIVROS if x["slug"] in ("travessa-do-cinema", "o-meu-corpo-de-barro-e-ferro", "cartas-da-prisao")]
+    pratica = PRATICA_PT if lang == "pt" else PRATICA_EN
+    return f"""<section class="block spin" id="practice" aria-roledescription="carousel">
+    <div class="ring" data-ring>
+      <a class="card c-lau" href="{SITE}/" aria-label="LAU Edições">
+        <span class="ck">{c['lau_k']}</span>
+        <img class="lg" src="/img/logo-lau-branco.png" alt="LAU Edições">
+        <span class="fan">{"".join(f'<img src="/img/{x}" alt="" loading="lazy">' for x in capas)}</span>
+        <span class="tg">os nossos livros são resumos dos nossos silêncios.</span>
+        <span class="go">{c['lau_go']}{ARROW}</span>
+      </a>
+      <a class="card c-pf" href="#pratica" data-sheet="pratica" aria-label="{re.sub('<[^>]+>','',c['pf_k'])}">
+        <span class="ck">{c['pf_k']}</span>
+        <span class="qm">“</span>
+        <span class="q">{c['pf_q']}</span>
+        <img class="sig" src="/img/assinatura-branca.png" alt="Rafael Augusto">
+        <span class="s">{c['pf_s']}</span>
+        <span class="go">{c['pf_go']} <i>+</i></span>
+      </a>
+      <a class="card c-42" href="{SITE}/42app/" aria-label="42">
+        <img class="lg" src="/42app/img/logo-42-claro.svg" alt="42">
+        <span class="ck">{c['a42_k']}</span>
+        <span class="h">{c['a42_h']}</span>
+        <span class="s">{c['a42_s']}</span>
+        <img class="ph" src="/42app/img/app-hoje.webp" alt="" loading="lazy">
+        <span class="go">{c['a42_go']}{ARROW}</span>
+      </a>
+      <div class="card c-exo" aria-label="LAU Exo — {c['exo']}">
+        <span class="orb"><i></i><i></i><i></i></span>
+        <span class="nm">LAU <b>EXO</b></span>
+        <span class="soon">{c['exo']}</span>
+      </div>
+    </div>
+    <div class="rdots"></div>
+  </section>
+  <div class="sheet" id="pratica" role="dialog" aria-modal="true" aria-label="{re.sub('<[^>]+>','',c['pf_k'])}">
+    <div class="sh-in">
+      <button class="sh-x" data-sheet-close aria-label="{c['close']}">&times;</button>
+      <div class="sh-k">{c['pf_k']}</div>
+      <blockquote>{c['pf_q']}<cite>Rafael Augusto</cite></blockquote>
+      <div class="lit">{pratica}</div>
+      <a class="wide" href="{WA}">{t['book']}</a>
+    </div>
+  </div>"""
+
+def page_rafael(lang="en"):
+    t = TR[lang]
     livros = [l for l in LIVROS if l.get("pessoal")]
-    vids = '<div class="car"><div class="slides">' + "".join((f'<div class="sl"><button class="yt" data-yt="{u.rsplit("/",1)[1]}" aria-label="Ver {esc(t)}"><img src="/img/{img}" alt="" loading="lazy"><span class="play"></span></button><div class="cat" style="text-align:center;margin-top:12px">{"live performance" if u in LIVE else "single"}</div><h4 style="margin-top:2px">{esc(t)}</h4>{plats(u)}</div>') + (album_slide() if u == ALBUM_DEPOIS else '') for t, u, img in VIDEOS) + '</div><button class="cb l" aria-label="anterior"></button><button class="cb r" aria-label="seguinte"></button><div class="dots"></div></div>'
-    pubs = '<div class="car"><div class="slides">' + "".join(f'<div class="sl vd" lang="en"><a class="pubimg" href="{u}" target="_blank" rel="noopener"><img src="/img/{img}" alt="" loading="lazy"></a><h4>{esc(t)}</h4><div class="who">{esc(au)}</div><div class="lit"><div id="pub-{k}" class="clamp"><p>{esc(ab)}</p></div></div><button class="more" data-more="pub-{k}">Mostrar mais</button><a class="buy pubgo" href="{u}" target="_blank" rel="noopener">Read</a></div>' for k, (t, au, u, img, ab) in enumerate(PUBLICACOES)) + '</div><button class="cb l" aria-label="anterior"></button><button class="cb r" aria-label="seguinte"></button><div class="dots"></div></div>'
-    wip = f"""<div class="row">
-<div class="bk"><img src="/img/wip-luz-do-luto.webp" alt="" loading="lazy" style="aspect-ratio:2/3;object-fit:cover;box-shadow:0 8px 18px rgba(0,0,0,.25)"><h4>Luz do Luto</h4><div class="who">álbum + livro</div><a class="buy" style="margin-top:8px" href="https://buy.stripe.com/8x27sL2278BF25o3ck4gg07" target="_blank" rel="noopener">pré-reserva</a></div>
-<div class="bk"><img src="/img/wip-ao-deus-da-brincadeira.webp" alt="" loading="lazy" style="aspect-ratio:2/3;object-fit:cover;box-shadow:0 8px 18px rgba(0,0,0,.25)"><h4>Ao Deus da Brincadeira</h4><div class="who">ficção narrativa</div><a class="buy" style="margin-top:8px" href="{PATREON}" target="_blank" rel="noopener">Continue</a></div></div>"""
-    body = f"""{menu(True)}
+    vids = '<div class="car"><div class="slides">' + "".join((f'<div class="sl"><button class="yt" data-yt="{u.rsplit("/",1)[1]}" aria-label="Ver {esc(ti)}"><img src="/img/{img}" alt="" loading="lazy"><span class="play"></span></button><div class="cat" style="text-align:center;margin-top:12px">{t["live"] if u in LIVE else "single"}</div><h4 style="margin-top:2px">{esc(ti)}</h4>{plats(u)}</div>') + (album_slide().replace(">álbum<", f">{t['album']}<") if u == ALBUM_DEPOIS else '') for ti, u, img in VIDEOS) + '</div><button class="cb l" aria-label="anterior"></button><button class="cb r" aria-label="seguinte"></button><div class="dots"></div></div>'
+    pubs = '<div class="car"><div class="slides">' + "".join(f'<div class="sl vd" lang="en"><a class="pubimg" href="{u}" target="_blank" rel="noopener"><img src="/img/{img}" alt="" loading="lazy"></a><h4>{esc(ti)}</h4><div class="who">{esc(au)}</div><div class="lit"><div id="pub-{k}" class="clamp"><p>{esc(ab)}</p></div></div><button class="more" data-more="pub-{k}">Mostrar mais</button><a class="buy pubgo" href="{u}" target="_blank" rel="noopener">{t["read"]}</a></div>' for k, (ti, au, u, img, ab) in enumerate(PUBLICACOES)) + '</div><button class="cb l" aria-label="anterior"></button><button class="cb r" aria-label="seguinte"></button><div class="dots"></div></div>'
+    body = f"""{menu(True, lang)}
 <header class="phero">
   <img class="photo" src="/img/fundo-rafael.jpg" alt="Rafael Augusto">
   <div class="info">
     <img class="sig" src="/img/assinatura-branca.png" alt="">
     <h1><span class='fit'>Rafael <b class='k'>Augusto</b></span>{TICK}</h1>
-    <div class="sub">Unravelling The Mind | Philosophy, Books &amp; Music</div>
+    <div class="sub">{t['sub']}</div>
     {socials(SOC_PESSOAL)}
   </div>
 </header>
 <main class="wrap">
-  {feat("now","Now <b class='k'>Available</b>","now-available.mp4","poster-now-available.jpg",next(x for x in LIVROS if x["slug"]=="thinking-animal"))}
-  {acc("books","<b class='k'>Books</b>",books_row(livros,"bk"),"livros",caps=True)}
-  {acc("music","<b class='k'>Music</b> &amp; Videos",vids,"música e vídeos",caps=True)}
-  {acc("academic","Academic <b class='k'>Publications</b>",pubs,"publicações académicas",caps=True)}
+  {feat("now",t['now'],"now-available.mp4","poster-now-available.jpg",next(x for x in LIVROS if x["slug"]=="thinking-animal"))}
+  {acc("books",t['books'],books_row(livros,"bk"),caps=True)}
+  {acc("music",t['music'],vids,caps=True)}
+  {acc("academic",t['academic'],pubs,caps=True)}
 
-  <section class="block" id="practice" lang="en">
-    <h2>Philosophical <b class='k'>Practice</b></h2><div class="h2s">Acompanhamento Filosófico</div>
-    <h3>Philosophical Practice: An Alternative to therapy, coaches and religions</h3>
-    <div class="lit" style="font-size:18px"><p>Besides my PhD in Philosophy and my MsC in Cognitive Science, I was trained by Lydia Amir as a philosophical practitioner. I work with individuals and couples, in Portuguese and English. The first session is for free.</p><p>If you want to know more, read below or click the button to send me a message.</p></div>
-    <details class="line" lang="pt"><summary>PT</summary><div class="in lit">{PRATICA_PT}</div></details>
-    <details class="line"><summary>EN</summary><div class="in lit">{PRATICA_EN}</div></details>
-    <a class="wide" href="{WA}">book a free session | enquire</a>
-  </section>
+  {cards(lang)}
 
-  {contacts("", "", "rafael.augusto@laueditora.pt")}
+  {contacts("", "", "rafael.augusto@laueditora.pt").replace("<b>Phone</b>", f"<b>{t['phone']}</b>")}
 </main>
 """
-    titulo, desc = "Rafael Augusto | Philosophy, Books & Music", "Here you can find my books, my articles, my music, podcasts and other contents."
-    pessoal(f"{PESSOAL_DIR}/index.html", head(titulo, desc, "/", "og-rafael.jpg", "en", "rafael", PESSOAL) + body + FOOT)
+    body = body.replace(">Mostrar mais</button>", f">{t['more']}</button>")
+    url = "/" if lang == "en" else "/pt/"
+    alt = "".join(f'<link rel="alternate" hreflang="{k}" href="{v}">\n' for k, v in LANG_URL.items()) + f'<link rel="alternate" hreflang="x-default" href="{LANG_URL["en"]}">\n'
+    hd = head(t["title"], t["desc"], url, "og-rafael.jpg", lang, "rafael", PESSOAL).replace("</head>", alt + "</head>")
+    pessoal(f"{PESSOAL_DIR}{url}index.html", hd + body + FOOT)
+    if lang != "en":
+        return
     if PESSOAL_NO_AR:
-        write("rafaelaugusto/index.html", redirect(PESSOAL + "/", titulo))
+        write("rafaelaugusto/index.html", redirect(PESSOAL + "/", t["title"]))
     else:
-        write("rafaelaugusto/index.html", head(titulo, desc, "/rafaelaugusto/", "og-rafael.jpg", "en", "rafael") + body + FOOT)
+        write("rafaelaugusto/index.html", head(t["title"], t["desc"], "/rafaelaugusto/", "og-rafael.jpg", "en", "rafael") + body + FOOT)
 
 def pessoal(path, content):
     """página do rafaelaugusto.com: livros, imagens, estilos e o resto vêm do laueditora.pt"""
@@ -420,7 +502,7 @@ def extras():
     write(".nojekyll", "")
     # rafaelaugusto.com
     write(f"{PESSOAL_DIR}/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-          f"  <url><loc>{PESSOAL}/</loc></url>\n</urlset>\n")
+          f"  <url><loc>{PESSOAL}/</loc></url>\n  <url><loc>{PESSOAL}/pt/</loc></url>\n</urlset>\n")
     write(f"{PESSOAL_DIR}/robots.txt", f"User-agent: *\nAllow: /\nSitemap: {PESSOAL}/sitemap.xml\n")
     write(f"{PESSOAL_DIR}/CNAME", PESSOAL.split("//")[1] + "\n")
     write(f"{PESSOAL_DIR}/.nojekyll", "")
@@ -428,7 +510,7 @@ def extras():
           + menu(True) + f'<main class="wrap page"><h1>Page not found</h1><p style="text-align:center"><a href="{PESSOAL}/">Rafael Augusto</a></p></main>' + FOOT)
 
 if __name__ == "__main__":
-    page_lau(); page_rafael()
+    page_lau(); page_rafael("en"); page_rafael("pt")
     for l in LIVROS: page_livro(l)
     for k, a in AUTORES.items(): page_autor(k, a)
     extras(); worker(); page_obrigado()
