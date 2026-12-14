@@ -132,4 +132,6 @@ $$('[data-sheet]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();
 $$('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.closest('[data-sheet-close]'))sheet(s,false);}));
 addEventListener('keydown',e=>{if(e.key==='Escape')$$('.sheet.on').forEach(s=>sheet(s,false));});
 if(location.hash){const s=document.getElementById(location.hash.slice(1));if(s&&s.classList.contains('sheet'))sheet(s,true);}
+// o PT/EN some ao descer (não tapa os títulos) e volta ao subir
+{const l=$('.langs');if(l){let y0=scrollY;addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-y0)<8)return;l.classList.toggle('away',y>y0&&y>120);y0=y;},{passive:true});}}
 })();

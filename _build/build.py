@@ -341,7 +341,7 @@ ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
 
 def cards(lang):
     c, t = CARDS[lang], TR[lang]
-    capas = [x["capa"] for x in LIVROS if x["slug"] in ("travessa-do-cinema", "o-meu-corpo-de-barro-e-ferro", "cartas-da-prisao")]
+    capas = [next(x["capa"] for x in LIVROS if x["slug"] == k) for k in ("thinking-animal", "o-meu-corpo-de-barro-e-ferro", "travessa-do-cinema")]  # esquerda, frente, direita
     pratica = PRATICA_PT if lang == "pt" else PRATICA_EN
     return f"""<section class="block spin" id="practice" aria-roledescription="carousel">
     <div class="ring" data-ring>
